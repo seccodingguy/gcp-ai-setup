@@ -49,24 +49,39 @@ gcp-deployment/
 
 ## Architecture Components Deployed
 
+### Phase 1 Architecture - Accenture AI SDLC Solution
+
+This deployment supports the **Phase 1** non-production environment for accelerating Isotrac product development.
+
+**Key Technologies:**
+- **Agent Development Kit**: For building AI agents
+- **FastMCP**: Model Context Protocol server
+- **Vertex AI**: Direct Gemini Pro LLM access
+- **CloudSQL with PGVector**: For embeddings storage
+- **GCS JSON**: For knowledge graphs storage
+
 ### 1. Cardinal Nonprod VPC Perimeter
 - **Shared GKE Project**
   - Private GKE cluster with autoscaling (n1-standard-4 nodes)
-  - Agent 1 and Agent 2 deployments
+  - Agent 1 and Agent 2 (built with Agent Development Kit)
   - FastMCP server deployment
   - Workload Identity enabled
   - Cloud NAT for internet access
+  - Internal ports: TCP 443/8080/80
 
 - **Consumer Project**
-  - Cloud SQL PostgreSQL 15 with PGVector extension
+  - Cloud SQL PostgreSQL 15 with PGVector extension (embeddings)
   - Private IP connectivity
   - Automated backups enabled
-  - Cloud Storage bucket for knowledge graphs
+  - Cloud Storage bucket for knowledge graphs (JSON format)
   - Secret Manager for credentials
+  - Communication: TCP 443/8080/80
 
 ### 2. Shared Apigee Project
 - Apigee organization and environment
-- API endpoints for proxying requests
+- Agent Proxy (HTTPS 443)
+- MCP Proxy (HTTPS 443)
+- Gemini LLM Proxy (HTTPS 443)
 - Network integration with VPCs
 
 ### 3. GenAI Provider VPC Perimeter

@@ -4,32 +4,58 @@ This directory contains Infrastructure as Code (IaC) scripts to deploy the Agent
 
 ## Architecture Overview
 
+This is the **Phase 1** architecture for the Accenture AI SDLC Solution, designed to accelerate product development for Isotrac in a non-production environment.
+
+### Key Decisions from 1/13/25 SRB Follow-Up Meeting
+
+- **MCP Server**: Uses FastMCP and is hosted on GKE until Cloud Run is ready
+- **Agents**: Developed using Agent Development Kit and hosted on GKE until Agent Engine is evaluated
+- **Embeddings**: Stored in CloudSQL with PGVector
+- **Knowledge Graphs**: Stored in JSON files on Cloud Storage until standard knowledge graph storage is defined
+- **Apigee**: Proxies all Agents, MCP Servers, and LLMs
+- **LLM Access**: Gemini Pro via Vertex AI in Provider Project
+- **Data Usage**: Cardinal Health software development-related data and information
+- **API Calls**: Follow Cardinal's patterns for approved SaaS solutions
+
 The deployment creates:
 
 ### Phase 1 - Cardinal Nonprod VPC Perimeter
 1. **Shared GKE Project**
-   - GKE cluster with namespace for agents
-   - Agent 1 and Agent 2 deployments
-   - FastMCP server deployment
+   - GKE cluster with dedicated namespace
+   - Agent 1 on GKE (built with Agent Development Kit)
+   - Agent 2 on GKE (built with Agent Development Kit)
+   - FastMCP server on GKE
+   - Internal communication via TCP 443/8080/80
 
 2. **Consumer Project**
-   - Cloud SQL with PGVector extension (for embeddings)
-   - Cloud Storage bucket (for knowledge graphs in JSON)
+   - Cloud SQL with PGVector extension (for embeddings storage)
+   - Cloud Storage bucket (for knowledge graphs in JSON format)
+   - Accessible via TCP 443/8080/80
 
 ### Shared Apigee Project
-- Apigee API Gateway
-- Agent Proxy configuration
-- MCP Proxy configuration
-- Gemini LLM Proxy configuration
+- Apigee API Gateway with HTTPS 443
+- Agent Proxy (routes requests to agents)
+- MCP Proxy (routes requests to MCP server)
+- Gemini LLM Proxy (routes requests to Vertex AI)
+- All external access via HTTPS 443
 
 ### GenAI Provider VPC Perimeter
-- Provider Project with Gemini LLM access
+- Provider Project with Gemini LLM (Vertex AI)
 - Gemini Enterprise Project with Gemini LLM Proxy
+- Direct Vertex AI Gemini access
+- Gemini Pro model access
+
+### Integration Points
+- User/IDE/GitHub Copilot connects via HTTPS 443
+- GitHub CAH Repos integration
+- Direct Vertex AI for LLM access
 
 ### Security
 - VPC Service Controls (VPC Perimeters)
 - Private connectivity between projects
 - IAM roles and service accounts
+- All external traffic via HTTPS 443
+- Internal communication via TCP 443/8080/80
 
 ## Prerequisites
 

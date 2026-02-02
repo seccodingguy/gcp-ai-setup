@@ -2,11 +2,36 @@
 
 ## Overview
 
-This guide provides detailed instructions for deploying the Agentic AI architecture on Google Cloud Platform using the provided Infrastructure as Code (IaC) scripts.
+This guide provides detailed instructions for deploying the **Phase 1** Agentic AI architecture on Google Cloud Platform using the provided Infrastructure as Code (IaC) scripts.
+
+### Phase 1 Context
+
+This is the Phase 1 architecture for the **Accenture AI SDLC Solution**, specifically designed to:
+- Support non-production environment only
+- Accelerate product development for Isotrac
+- Utilize Cardinal's existing tech and tooling stack
+- Substantially use GCP infrastructure and services
+- Leverage existing GenWizard development servers
+
+### Key Decisions (from 1/13/25 SRB Follow-Up Meeting)
+
+1. **MCP Server**: FastMCP hosted on GKE until Cloud Run is ready
+2. **Agent Development**: Using Agent Development Kit, hosted on GKE until Agent Engine is evaluated
+3. **Embeddings Storage**: CloudSQL with PGVector extension
+4. **Knowledge Graphs**: JSON files on Cloud Storage (temporary until standard storage defined)
+5. **API Gateway**: Apigee proxies all Agents, MCP Servers, and LLMs
+6. **LLM Access**: Gemini Pro v4 via GenWizard subscription
+7. **Data Scope**: Cardinal Health software development-related data only
+8. **API Integration**: Follows Cardinal's patterns for approved SaaS solutions
+
+### Communication Protocols
+- **External Access**: HTTPS 443 (via Apigee)
+- **Internal Communication**: TCP 443/8080/80
+- **GitHub Integration**: User/IDE/GitHub Copilot connects via HTTPS 443
 
 ## Architecture Components
 
-Based on the attached diagram, the infrastructure includes:
+Based on the architecture diagram (1/13/25 SRB Follow-Up Meeting), the infrastructure includes:
 
 ### Cardinal Nonprod VPC Perimeter
 1. **Shared GKE Project**
@@ -67,6 +92,15 @@ Based on the attached diagram, the infrastructure includes:
 3. **API Access**
    - Ability to enable APIs
    - Quota for compute resources
+
+4. **External Access**
+   - Access to Cardinal Health approved SaaS solutions
+   - GitHub CAH Repos access
+   - Vertex AI API access
+
+5. **Development Tools**
+   - Agent Development Kit (for building agents)
+   - FastMCP (for Model Context Protocol server)
 
 ## Step-by-Step Deployment
 

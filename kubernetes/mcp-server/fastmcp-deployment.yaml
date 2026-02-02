@@ -26,9 +26,19 @@ spec:
         - containerPort: 8080
           name: http
           protocol: TCP
+        - containerPort: 80
+          name: http-alt
+          protocol: TCP
+        - containerPort: 443
+          name: https
+          protocol: TCP
         env:
         - name: PORT
           value: "8080"
+        - name: ENVIRONMENT
+          value: "nonprod-phase1"
+        - name: PHASE
+          value: "phase1"
         - name: DB_HOST
           valueFrom:
             configMapKeyRef:
@@ -87,6 +97,8 @@ metadata:
   namespace: agentic-ai
   labels:
     app: fastmcp-server
+  annotations:
+    cloud.google.com/neg: '{"ingress": true}'
 spec:
   type: ClusterIP
   ports:
@@ -94,6 +106,14 @@ spec:
     targetPort: 8080
     protocol: TCP
     name: http
+  - port: 80
+    targetPort: 80
+    protocol: TCP
+    name: http-alt
+  - port: 443
+    targetPort: 443
+    protocol: TCP
+    name: https
   selector:
     app: fastmcp-server
 ---

@@ -26,9 +26,21 @@ spec:
         - containerPort: 8000
           name: http
           protocol: TCP
+        - containerPort: 80
+          name: http-alt
+          protocol: TCP
+        - containerPort: 443
+          name: https
+          protocol: TCP
         env:
         - name: AGENT_NAME
           value: "agent-1"
+        - name: AGENT_TYPE
+          value: "agent-development-kit"
+        - name: PHASE
+          value: "phase1"
+        - name: ENVIRONMENT
+          value: "nonprod"
         - name: MCP_SERVER_URL
           value: "http://fastmcp-service:8080"
         - name: APIGEE_ENDPOINT
@@ -89,6 +101,8 @@ metadata:
   namespace: agentic-ai
   labels:
     app: agent-1
+  annotations:
+    cloud.google.com/neg: '{"ingress": true}'
 spec:
   type: ClusterIP
   ports:
@@ -96,6 +110,14 @@ spec:
     targetPort: 8000
     protocol: TCP
     name: http
+  - port: 80
+    targetPort: 80
+    protocol: TCP
+    name: http-alt
+  - port: 443
+    targetPort: 443
+    protocol: TCP
+    name: https
   selector:
     app: agent-1
 ---

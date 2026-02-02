@@ -5,17 +5,47 @@ metadata:
   name: agent-config
   namespace: agentic-ai
 data:
+  # Phase 1 Configuration
   ENVIRONMENT: "nonprod"
+  PHASE: "phase1"
+  PROJECT: "isotrac-acceleration"
   LOG_LEVEL: "INFO"
   REGION: "us-central1"
-  # Cloud SQL connection details
+  
+  # Cloud SQL connection details (PGVector for embeddings)
   DB_HOST: "CLOUDSQL_PRIVATE_IP"
   DB_PORT: "5432"
   DB_NAME: "embeddings"
-  # GCS bucket
+  DB_TYPE: "postgresql-pgvector"
+  
+  # GCS bucket (for JSON knowledge graphs)
   KNOWLEDGE_GRAPH_BUCKET: "BUCKET_NAME"
-  # Apigee endpoint
+  KNOWLEDGE_GRAPH_FORMAT: "json"
+  
+  # Apigee endpoint (proxies all agents, MCP, and LLMs)
   APIGEE_ENDPOINT: "https://APIGEE_ORG.apigee.io"
+  APIGEE_AGENT_PROXY: "https://APIGEE_ORG.apigee.io/agent-proxy"
+  APIGEE_MCP_PROXY: "https://APIGEE_ORG.apigee.io/mcp-proxy"
+  APIGEE_LLM_PROXY: "https://APIGEE_ORG.apigee.io/llm-proxy"
+  
+  # Vertex AI configuration (Gemini Pro access)
+  VERTEX_AI_PROJECT: "GENAI_PROVIDER_PROJECT_ID"
+  VERTEX_AI_LOCATION: "us-central1"
+  GEMINI_MODEL: "gemini-pro"
+  
+  # Communication ports
+  INTERNAL_HTTP_PORT: "8080"
+  INTERNAL_HTTP_ALT_PORT: "80"
+  INTERNAL_HTTPS_PORT: "443"
+  EXTERNAL_PORT: "443"
+  
+  # Agent Development Kit settings
+  AGENT_FRAMEWORK: "agent-development-kit"
+  MCP_PROTOCOL: "fastmcp"
+  
+  # Cardinal Health integration
+  CARDINAL_SAAS_ENABLED: "true"
+  GITHUB_CAH_REPOS_ENABLED: "true"
 ---
 # Secret for database credentials (placeholder - use Secret Manager in production)
 apiVersion: v1
