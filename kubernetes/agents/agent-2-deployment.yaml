@@ -1,0 +1,101 @@
+# Agent 2 Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-2
+  namespace: agentic-ai
+  labels:
+    app: agent-2
+    component: agent
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: agent-2
+  template:
+    metadata:
+      labels:
+        app: agent-2
+        component: agent
+    spec:
+      serviceAccountName: agent-sa
+      containers:
+      - name: agent-2
+        image: gcr.io/PROJECT_ID/agent-2:latest
+        ports:
+        - containerPort: 8000
+          name: http
+          protocol: TCP
+        env:
+        - name: AGENT_NAME
+          value: "agent-2"
+        - name: MCP_SERVER_URL
+          value: "http://fastmcp-service:8080"
+        - name: APIGEE_ENDPOINT
+          valueFrom:
+            configMapKeyRef:
+              name: agent-config
+              key: APIGEE_ENDPOINT
+        - name: GCS_BUCKET
+          valueFrom:
+            configMapKeyRef:
+              name: agent-config
+              key: KNOWLEDGE_GRAPH_BUCKET
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+---
+# Service for Agent 2
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-2-service
+  namespace: agentic-ai
+  labels:
+    app: agent-2
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8000
+    targetPort: 8000
+    protocol: TCP
+    name: http
+  selector:
+    app: agent-2
+---
+# HorizontalPodAutoscaler for Agent 2
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: agent-2-hpa
+  namespace: agentic-ai
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: agent-2
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70

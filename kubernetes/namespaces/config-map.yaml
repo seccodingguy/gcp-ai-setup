@@ -1,0 +1,29 @@
+# ConfigMap for application configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-config
+  namespace: agentic-ai
+data:
+  ENVIRONMENT: "nonprod"
+  LOG_LEVEL: "INFO"
+  REGION: "us-central1"
+  # Cloud SQL connection details
+  DB_HOST: "CLOUDSQL_PRIVATE_IP"
+  DB_PORT: "5432"
+  DB_NAME: "embeddings"
+  # GCS bucket
+  KNOWLEDGE_GRAPH_BUCKET: "BUCKET_NAME"
+  # Apigee endpoint
+  APIGEE_ENDPOINT: "https://APIGEE_ORG.apigee.io"
+---
+# Secret for database credentials (placeholder - use Secret Manager in production)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-credentials
+  namespace: agentic-ai
+type: Opaque
+stringData:
+  username: "app_user"
+  password: "REPLACE_WITH_SECRET_MANAGER_REFERENCE"

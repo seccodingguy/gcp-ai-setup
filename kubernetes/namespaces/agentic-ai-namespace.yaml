@@ -1,0 +1,9 @@
+# Namespace for Agentic AI components
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: agentic-ai
+  labels:
+    name: agentic-ai
+    environment: nonprod
+    project: agentic-ai
